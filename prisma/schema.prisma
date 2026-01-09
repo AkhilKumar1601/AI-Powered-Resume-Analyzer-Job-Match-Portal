@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  resumes   Resume[]
+}
+
+model Resume {
+  id          String     @id @default(cuid())
+  userId      String?
+  user        User?      @relation(fields: [userId], references: [id])
+  fileUrl     String?    // URL to the stored PDF file
+  fileName    String
+  content     String     // Raw extracted text
+  parsedData  Json       // JSON object with extracted skills, experience, etc.
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  jobMatches  JobMatch[]
+}
+
+model JobMatch {
+  id              String   @id @default(cuid())
+  resumeId        String
+  resume          Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  jobDescription  String
+  matchPercentage Int
+  gapAnalysis     Json     // JSON object with missing skills, etc.
+  createdAt       DateTime @default(now())
+}
